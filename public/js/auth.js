@@ -1,6 +1,6 @@
 // Firebase Authentication 설정
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-app.js";
-import { getAuth, signInWithPopup, GoogleAuthProvider, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-auth.js";
+import { getAuth, signInWithPopup, GoogleAuthProvider, signOut, onAuthStateChanged, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-auth.js";
 import { getFirestore } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -15,11 +15,19 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
+setPersistence(auth, browserLocalPersistence);
 export const db = getFirestore(app);
 export const googleProvider = new GoogleAuthProvider();
 
 // 현재 사용자 상태
 export let currentUser = null;
+
+// renderApp 함수 참조 (app.js에서 설정)
+let renderAppCallback = null;
+
+export function setRenderAppCallback(callback) {
+    renderAppCallback = callback;
+}
 
 // 인증 상태 감시
 onAuthStateChanged(auth, (user) => {
@@ -30,6 +38,10 @@ onAuthStateChanged(auth, (user) => {
     } else {
         // 로그아웃 상태
         document.body.setAttribute('data-auth', 'false');
+    }
+    // UI 업데이트
+    if (renderAppCallback) {
+        renderAppCallback();
     }
 });
 
